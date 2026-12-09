@@ -130,7 +130,7 @@ Rails 앱 + SQLite (/rails/storage/production.sqlite3)
 
 ### 4.2 Dockerfile 요약
 
-- Ruby 3.4.8 slim (ARM64 네이티브 빌드 — Pi에서 직접 build)
+- Ruby 3.4.13 slim (ARM64 네이티브 빌드 — Pi에서 직접 build)
 - non-root `rails` 사용자 (uid 1000)
 - entrypoint가 root로 storage 권한 정리 후 `gosu rails` 로 실행
 - Puma가 **3000번** 포트에서 직접 listen (Thruster/80번 포트 사용 안 함)
