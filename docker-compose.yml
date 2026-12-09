@@ -22,9 +22,13 @@ services:
       FORCE_SSL: "false"
       ASSUME_SSL: "false"
     # Non-root container cannot bind port 80 — Puma listens on 3000.
+    # 0.0.0.0 is inside the container. Docker forwards the host port to that
+    # interface; binding Puma to 127.0.0.1 here would break the published port.
     command: ["./bin/rails", "server", "-b", "0.0.0.0"]
+    # Host loopback only. Caddy on this Pi proxies to localhost; publishing
+    # on 0.0.0.0 would expose Puma on LAN and Tailscale and bypass Caddy.
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     volumes:
       - sqlite_data:/rails/storage
     healthcheck:

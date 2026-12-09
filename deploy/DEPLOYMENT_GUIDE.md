@@ -139,7 +139,7 @@ Rails 앱 + SQLite (/rails/storage/production.sqlite3)
 
 ```yaml
 ports:
-  - "3000:3000"          # 호스트 3000 → 컨테이너 3000
+  - "127.0.0.1:${APP_PORT:-3000}:3000"  # 호스트 loopback만 → 컨테이너 3000
 environment:
   PORT: "3000"
   DISABLE_HOST_CHECK: "true"
@@ -252,8 +252,8 @@ Caddy가 Let's Encrypt 인증서를 자동 발급.
 | 경로 | URL |
 |------|-----|
 | HTTPS (권장) | https://bbq.dataworkman.dedyn.io |
-| LAN 직접 | http://192.168.4.140:3000 |
-| Tailscale | http://100.97.120.11:3000 |
+
+호스트 포트는 `127.0.0.1`에만 바인드된다. LAN(`192.168.4.140:3000`)과 Tailscale(`100.97.120.11:3000`)로는 Puma에 직접 접속할 수 없으며, 외부 접속은 Caddy를 통해야 한다.
 
 code-server `proxy/3000` 경로는 **사용하지 않음** — Caddy 도메인 사용.
 
@@ -354,7 +354,7 @@ docker compose up -d --build
 | `FORCE_SSL` | HTTPS 강제 | false |
 | `ASSUME_SSL` | SSL 가정 | false |
 | `DISABLE_HOST_CHECK` | Host 검사 해제 | true |
-| `APP_PORT` | Docker 호스트 포트 | 3000 |
+| `APP_PORT` | Docker 호스트 포트 (`127.0.0.1`에만 바인드) | 3000 |
 | `SMTP_*` | 메일 (선택) | Gmail 등 |
 
 메일 미설정 시 주문 확인·비밀번호 찾기 메일은 발송되지 않음.
@@ -367,6 +367,7 @@ docker compose up -d --build
 - [ ] `.env.production`, `master.key` Git 미포함 확인
 - [ ] 본사 admin 계정만 필요한 만큼 유지
 - [ ] HTTPS (Caddy) 사용
+- [ ] Docker 앱 포트는 `127.0.0.1`에만 게시 (LAN·Tailscale에서 Caddy 우회 방지)
 - [ ] Pi SSH 키·방화벽 설정
 - [ ] 정기 `git pull` + `docker compose up -d --build` 로 보안 패치
 
